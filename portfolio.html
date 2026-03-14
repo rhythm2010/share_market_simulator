@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Portfolio</title>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#eef2f7;
+}
+
+.navbar{
+background:#0f172a;
+color:white;
+padding:14px 20px;
+display:flex;
+justify-content:space-between;
+}
+
+.navbar a{
+color:white;
+text-decoration:none;
+margin-left:15px;
+}
+
+.card{
+background:white;
+margin:20px auto;
+padding:20px;
+width:90%;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+table{
+width:100%;
+border-collapse:collapse;
+}
+
+th,td{
+padding:10px;
+border-bottom:1px solid #ccc;
+text-align:center;
+}
+
+</style>
+</head>
+
+<body>
+
+<div class="navbar">
+
+<div>📊 Portfolio</div>
+
+<div>
+<a href="/">Dashboard</a> |
+<a href="/logout">Logout</a>
+</div>
+
+</div>
+
+
+<div class="card">
+
+<h2>Your Holdings</h2>
+
+<table>
+
+<tr>
+<th>Stock</th>
+<th>Qty</th>
+<th>Price</th>
+<th>P/L</th>
+</tr>
+
+{% for p in portfolio %}
+<tr>
+<td>{{p.symbol}}</td>
+<td>{{p.qty}}</td>
+<td>{{p.price}}</td>
+<td>{{p.pl}}</td>
+</tr>
+{% endfor %}
+
+</table>
+
+<h3>Total Profit/Loss: ₹{{total_pl}}</h3>
+
+</div>
+
+</body>
+</html>

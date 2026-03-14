@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html>
+<head>
+
+<title>Dashboard</title>
+
+<script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+<style>
+
+body{
+font-family:Arial;
+margin:0;
+background:#eef2f7;
+}
+
+/* NAVBAR */
+.navbar{
+background:#0f172a;
+color:white;
+padding:14px 20px;
+display:flex;
+justify-content:space-between;
+align-items:center;
+font-weight:bold;
+}
+
+.navbar a{
+color:white;
+text-decoration:none;
+margin-left:15px;
+}
+
+/* CARD */
+.card{
+background:white;
+margin:20px auto;
+padding:20px;
+width:90%;
+border-radius:10px;
+box-shadow:0 3px 10px rgba(0,0,0,0.1);
+}
+
+/* SEARCH */
+input,button{
+padding:10px;
+border-radius:6px;
+border:1px solid #ccc;
+}
+
+button{
+background:#2563eb;
+color:white;
+border:none;
+cursor:pointer;
+}
+
+/* SCROLL ANIMATION */
+@keyframes scroll{
+0%{transform:translateX(0)}
+100%{transform:translateX(-100%)}
+}
+
+</style>
+</head>
+
+<body>
+
+<!-- NAVBAR -->
+<div class="navbar">
+
+<div>📈 Share Market Simulator</div>
+
+<div>
+Balance ₹{{balance}} |
+<a href="/portfolio">Portfolio</a> |
+<a href="/logout">Logout</a>
+</div>
+
+</div>
+
+
+<!-- SEARCH -->
+<div class="card">
+
+<h2>Search Stock</h2>
+
+<form method="POST">
+
+<input name="symbol" placeholder="Search stock (TCS, RELIANCE)" autocomplete="off">
+
+<button>Search</button>
+
+</form>
+
+<div id="suggestions"></div>
+
+{% if price %}
+
+<h3>{{symbol}} Price ₹{{price}}</h3>
+
+<form method="POST" action="/buy">
+<input type="hidden" name="symbol" value="{{symbol}}">
+<input name="quantity" placeholder="Quantity">
+<button>Buy</button>
+</form>
+
+{% endif %}
+
+</div>
+
+
+<!-- TOP GAINERS -->
+<div class="card">
+
+<h3>🔥 Top Gainers</h3>
+
+<div style="overflow:hidden;white-space:nowrap">
+
+<div style="display:inline-block;padding-left:100%;animation:scroll 18s linear infinite">
+
+{% for g in gainers %}
+{{g.symbol}} ({{g.change}}%) &nbsp;&nbsp;&nbsp;
+{% endfor %}
+
+</div>
+</div>
+
+</div>
+
+
+<!-- FUNDAMENTALS -->
+{% if fundamentals %}
+<div class="card">
+
+<h3>Fundamentals</h3>
+
+<p>Market Cap: {{fundamentals.market_cap}}</p>
+<p>PE Ratio: {{fundamentals.pe}}</p>
+<p>EPS: {{fundamentals.eps}}</p>
+<p>52W High: {{fundamentals.high52}}</p>
+<p>52W Low: {{fundamentals.low52}}</p>
+
+</div>
+{% endif %}
+
+
+<!-- CHART -->
+{% if chart_prices %}
+<div class="card">
+
+<h3>Price Chart</h3>
+
+<canvas id="chart"></canvas>
+
+</div>
+{% endif %}
+
+
+<script>
+
+const labels={{chart_labels|tojson}};
+const prices={{chart_prices|tojson}};
+
+if(prices.length){
+
+new Chart(document.getElementById("chart"),{
+
+type:"line",
+data:{labels:labels,
+datasets:[{data:prices}]}
+
+})
+
+}
+
+
+/* AUTO SUGGEST */
+
+let box=document.querySelector("input[name='symbol']")
+let sug=document.getElementById("suggestions")
+
+box.addEventListener("keyup",function(){
+
+fetch("/search_suggestions?q="+box.value)
+.then(res=>res.json())
+.then(data=>{
+
+sug.innerHTML=""
+
+data.forEach(item=>{
+let div=document.createElement("div")
+div.innerText=item
+div.style.cursor="pointer"
+
+div.onclick=()=>{
+box.value=item
+sug.innerHTML=""
+}
+
+sug.appendChild(div)
+
+})
+
+})
+
+})
+
+</script>
+
+</body>
+</html>
